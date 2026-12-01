@@ -138,7 +138,8 @@ export function normalizeRow(raw) {
 
   const sellingPrice = parseNumber(raw.sellingPrice);
   if (sellingPrice === null) errors.push("Selling price is missing");
-  else if (Number.isNaN(sellingPrice) || sellingPrice <= 0) errors.push("Selling price must be a number above 0");
+  // 0 is allowed: the till asks for the real price the first time the product is sold.
+  else if (Number.isNaN(sellingPrice) || sellingPrice < 0) errors.push("Selling price must be a number (0 if not priced yet)");
 
   const costPrice = parseNumber(raw.costPrice);
   if (Number.isNaN(costPrice) || (costPrice !== null && costPrice < 0)) errors.push("Cost price must be a number");

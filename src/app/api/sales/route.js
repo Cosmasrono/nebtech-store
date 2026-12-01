@@ -96,6 +96,9 @@ export async function POST(req) {
     if (!Number.isInteger(quantity) || quantity <= 0) {
       return Response.json({ message: `Invalid quantity for ${product.name}.` }, { status: 422 });
     }
+    if (!(product.sellingPrice > 0)) {
+      return Response.json({ message: `${product.name} has no selling price yet. Set it at the till first.` }, { status: 422 });
+    }
     rawItems.push({ productId: product.id, quantity, unitPrice: product.sellingPrice, discountPerItem: raw.discountPerItem });
   }
 

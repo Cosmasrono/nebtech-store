@@ -12,7 +12,8 @@
     "db:seed": "prisma db seed",
     "db:studio": "prisma studio",
     "seed": "node prisma/seed.js",
-    "seed:cosmetics": "node --env-file=.env prisma/seed-cosmetics.js"
+    "seed:cosmetics": "node --env-file=.env prisma/seed-cosmetics.js",
+    "kimani:allocate": "node --env-file=.env prisma/allocate-kimani-road.js"
   },
   "prisma": {
     "seed": "node prisma/seed.js"

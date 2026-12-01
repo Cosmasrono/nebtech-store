@@ -29,7 +29,7 @@ export async function GET(req) {
         }),
       },
       orderBy: { name: "asc" },
-      take: user.branchId ? undefined : limit, // branch users are filtered below, then limited
+      // Filtered by stock below, then limited
     }),
     user.branchId
       ? prisma.productBranchStock.findMany({ where: { branchId: user.branchId }, select: { productId: true, quantityInStock: true } })
@@ -39,8 +39,11 @@ export async function GET(req) {
 
   const categoryName = new Map(categories.map((c) => [c.id, c.name]));
   const branchStock = branchStocks && new Map(branchStocks.map((s) => [s.productId, s.quantityInStock]));
-  // Branch cashiers only see products allocated to their branch.
-  const visible = branchStock ? products.filter((p) => branchStock.has(p.id)).slice(0, limit) : products;
+  // The till only lists products that have stock: at the cashier's branch, or overall for users with no branch.
+  const visible = (branchStock
+    ? products.filter((p) => (branchStock.get(p.id) || 0) > 0)
+    : products.filter((p) => p.quantityInStock > 0)
+  ).slice(0, limit);
 
   return Response.json({
     data: visible.map((p) => ({

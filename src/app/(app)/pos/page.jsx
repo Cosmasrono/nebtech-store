@@ -26,6 +26,7 @@ export default function PosPage() {
   const [saleDiscount, setSaleDiscount] = useState({ type: "amount", value: "" });
   const [discountReason, setDiscountReason] = useState("");
   const [msg, setMsg] = useState(null);
+  const [pricePrompt, setPricePrompt] = useState(null); // product with selling price 0, waiting for the real price
   const [online, setOnline] = useState(true);
   const searchRef = useRef(null);
   const cartRef = useRef(null);
@@ -113,6 +114,11 @@ export default function PosPage() {
   }, [q, selectedCat, loadProducts]);
 
   function addToCart(p) {
+    // Loaded without a price (0): ask for the real one before it can be sold.
+    if (!(Number(p.sellingPrice) > 0)) {
+      if (p.stock > 0) setPricePrompt(p);
+      return;
+    }
     setCart((c) => {
       const existing = c.find((i) => i.productId === p.id);
       if (existing) {
@@ -284,7 +290,9 @@ export default function PosPage() {
                 </div>
               </div>
               <div className="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between">
-                <span className="font-bold text-teal-700 text-sm">{fmt(p.sellingPrice)}</span>
+                {Number(p.sellingPrice) > 0
+                  ? <span className="font-bold text-teal-700 text-sm">{fmt(p.sellingPrice)}</span>
+                  : <span className="font-semibold text-amber-600 text-xs">Set price</span>}
                 <span className={`badge ${p.stock <= 5 ? "bg-amber-100 text-amber-700" : "bg-slate-100 text-slate-600"}`}>{p.stock}</span>
               </div>
             </button>
@@ -438,6 +446,20 @@ export default function PosPage() {
           shift={shift}
           onClose={() => setShowShiftModal(false)}
           onChanged={(s) => { setShift(s); setShowShiftModal(false); }}
+        />
+      )}
+      {pricePrompt && (
+        <SetPriceModal
+          product={pricePrompt}
+          online={online}
+          onClose={() => setPricePrompt(null)}
+          onSaved={(price) => {
+            const p = { ...pricePrompt, sellingPrice: price };
+            setProducts((list) => list.map((x) => (x.id === p.id ? { ...x, sellingPrice: price } : x)));
+            setPricePrompt(null);
+            requestCatalogRefresh();
+            addToCart(p);
+          }}
         />
       )}
       {showPayModal && (
@@ -1061,3 +1083,57 @@ function PaymentModal({ total, online, onClose, onConfirm, onMpesaFailed }) {
   );
 }
 
+// Asks for the real selling price of a product that was loaded with price 0, saves it, then adds it to the cart.
+function SetPriceModal({ product, online, onClose, onSaved }) {
+  const [value, setValue] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState("");
+
+  async function save(e) {
+    e.preventDefault();
+    const price = Number(value);
+    if (!(price > 0)) return setError("Enter a selling price above 0.");
+    if (!online) return setError("You're offline. Connect to the internet to set a price.");
+    setSaving(true);
+    setError("");
+    try {
+      const res = await fetch(`/api/products/${product.id}/set-price`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sellingPrice: price }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (res.ok) return onSaved(data.data.sellingPrice);
+      // Someone else priced it meanwhile: use their price.
+      if (res.status === 409 && data.data?.sellingPrice > 0) return onSaved(data.data.sellingPrice);
+      setError(data.message || "Couldn't save the price.");
+    } catch {
+      setError("Connection lost. Try again.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  return (
+    <div className="fixed inset-0 z-50 bg-black/40 flex items-center justify-center p-4" onClick={onClose}>
+      <form onSubmit={save} onClick={(e) => e.stopPropagation()} className="card w-full max-w-sm p-5 space-y-4">
+        <div>
+          <h2 className="text-lg font-semibold">Set selling price</h2>
+          <p className="text-sm text-slate-500 mt-1">
+            <b>{product.name}</b> has no price yet. Enter the real selling price. It will be saved for every sale after this one.
+          </p>
+        </div>
+        <div>
+          <label className="label" htmlFor="set-price">Selling price (KSh)</label>
+          <input id="set-price" type="number" min="1" step="any" inputMode="decimal" autoFocus required
+            className="input" value={value} onChange={(e) => setValue(e.target.value)} />
+        </div>
+        {error && <div className="text-sm rounded-lg px-3 py-2 bg-rose-50 text-rose-700">{error}</div>}
+        <div className="flex justify-end gap-2">
+          <button type="button" className="btn-secondary" onClick={onClose}>Cancel</button>
+          <button type="submit" className="btn-primary" disabled={saving}>{saving ? "Saving…" : "Save & add to cart"}</button>
+        </div>
+      </form>
+    </div>
+  );
+}

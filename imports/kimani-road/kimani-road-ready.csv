@@ -1,0 +1,26 @@
+﻿name,sku,category,dosage_form,pack_size,cost_price,selling_price,quantity,expiry_date,description
+Lacoff Red Syrup,,Cough & Cold,syrup,,,150,6,05/2029,
+Nicof Syrup,,Cough & Cold,syrup,,,150,1,06/2028,
+Toufcof Cough Syrup 100ml,,Cough & Cold,syrup,100ml,,150,1,,
+Kofgon Dry Cough Syrup 100ml,,Cough & Cold,syrup,100ml,,100,14,,
+Upacof Dry Cough Syrup 100ml,,Cough & Cold,syrup,100ml,,100,1,,
+Kofgon Red Syrup,,Cough & Cold,syrup,,,200,6,,
+Benased Syrup 100ml,,Cough & Cold,syrup,100ml,,200,2,10/2028,
+Tricohist Syrup 100ml,,Cough & Cold,syrup,100ml,,150,1,11/2027,
+Tricohist Syrup 60ml,,Cough & Cold,syrup,60ml,,200,1,04/2029,CHECK: 60ml priced higher than 100ml on the sheet
+Good Morning Lung Tonic,,Cough & Cold,syrup,,,150,2,04/2028,
+Koflyn Syrup,,Cough & Cold,syrup,,,140,1,02/2029,
+Glykof Syrup,,Cough & Cold,syrup,,,350,1,08/2027,
+Broxol Syrup,,Cough & Cold,syrup,,,450,1,02/2028,
+Ventil Syrup,,Cough & Cold,syrup,,,370,1,03/2029,
+Trimex Syrup 100ml,,Cough & Cold,syrup,100ml,,150,1,04/2027,CHECK: quantity hard to read on sheet
+Dekozi Syrup,,Cough & Cold,syrup,,,250,8,11/2027,
+Benacoff Syrup,,Cough & Cold,syrup,,,200,1,04/2029,
+Bromsal Syrup,,Cough & Cold,syrup,,,370,1,03/2029,
+Lacoff Green Syrup,,Cough & Cold,syrup,,,350,10,10/2028,"CHECK: listed twice on sheet (8 + 2), merged"
+Delased Chesty Cough,,Cough & Cold,syrup,,,200,6,02/2029,
+Delased Dry Cough,,Cough & Cold,syrup,,,300,4,05/2029,
+Delased Paediatric,,Cough & Cold,syrup,,,300,4,07/2029,
+Cophydrex Syrup,,Cough & Cold,syrup,,,270,9,07/2028,
+Homagon Cough Syrup 100ml,,Cough & Cold,syrup,100ml,,100,8,07/2028,
+Coldex-E,,Cough & Cold,other,,,150,3,09/2028,Sold per piece
